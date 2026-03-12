@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project | Sa'ad Bin Ain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #6c63ff;
+      --primary-light: #8b85ff;
+      --bg: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-nav: rgba(10, 10, 15, 0.92);
+      --text: #e8e8f0;
+      --text-muted: #8888aa;
+      --border: rgba(108, 99, 255, 0.15);
+      --radius: 16px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Top Nav ── */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--text-muted); font-size: 0.9rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--primary-light); }
+    .back-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-brand { font-size: 1rem; font-weight: 700; color: var(--primary-light); }
+
+    /* ── Hero ── */
+    .project-hero {
+      margin-top: 64px;
+      height: 300px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .project-hero-emoji {
+      font-size: 5rem;
+      filter: drop-shadow(0 8px 32px rgba(0,0,0,0.6));
+      z-index: 1;
+      animation: heroIn 0.5s ease both;
+    }
+    @keyframes heroIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .project-hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, var(--bg) 100%);
+    }
+
+    /* ── Content ── */
+    .project-content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+      animation: fadeUp 0.4s ease 0.1s both;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .project-meta { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .project-category-badge {
+      background: rgba(108, 99, 255, 0.12);
+      color: var(--primary-light);
+      border: 1px solid rgba(108, 99, 255, 0.3);
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .project-title {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+    }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
+    .project-tags span {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .section-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--primary-light); margin-bottom: 0.75rem;
+    }
+    .project-description {
+      color: var(--text-muted); font-size: 1.05rem; line-height: 1.85;
+      margin-bottom: 3rem;
+    }
+
+    /* ── Photos ── */
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+    .photo-slot {
+      aspect-ratio: 16/9;
+      border-radius: var(--radius);
+      border: 2px dashed rgba(108, 99, 255, 0.2);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.6rem;
+      color: rgba(136,136,170,0.5);
+      font-size: 0.82rem;
+      background: var(--bg-card);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .photo-slot { cursor: pointer; }
+    .photo-slot:hover { border-color: rgba(108, 99, 255, 0.4); }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-slot svg { width: 28px; height: 28px; }
+
+    /* ── Lightbox ── */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #lightbox.active { display: flex; }
+    #lightbox img {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.7);
+      object-fit: contain;
+      user-select: none;
+    }
+    #lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      font-size: 2.2rem;
+      color: #fff;
+      cursor: pointer;
+      line-height: 1;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+      background: none;
+      border: none;
+    }
+    #lightbox-close:hover { opacity: 1; }
+    #lightbox-prev, #lightbox-next {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2.5rem;
+      color: #fff;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      background: none;
+      border: none;
+      padding: 0 14px;
+      user-select: none;
+    }
+    #lightbox-prev { left: 12px; }
+    #lightbox-next { right: 12px; }
+    #lightbox-prev:hover, #lightbox-next:hover { opacity: 1; }
+    #lightbox-counter {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.6);
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── Buttons ── */
+    .project-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      font-size: 0.92rem; font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 28px rgba(108,99,255,0.5); }
+    .btn-outline {
+      border: 1px solid var(--border); color: var(--text); background: var(--bg-card);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary-light); }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .btn.disabled { opacity: 0.3; pointer-events: none; }
+
+    /* ── Not Found ── */
+    .not-found { text-align: center; padding: 6rem 2rem; }
+    .not-found h2 { font-size: 1.8rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="top-nav">
+    <a href="index.html" class="back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Portfolio
+    </a>
+    <span class="nav-brand">Sa'ad Bin Ain</span>
+  </nav>
+
+  <!-- Hero Banner -->
+  <div class="project-hero" id="projectHero">
+    <span class="project-hero-emoji" id="projectEmoji"></span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="project-content" id="projectContent">
+    <div class="project-meta">
+      <span class="project-category-badge" id="projectCategory"></span>
+    </div>
+    <h1 class="project-title" id="projectTitle"></h1>
+    <div class="project-tags" id="projectTags"></div>
+
+    <p class="section-label">About This Project</p>
+    <p class="project-description" id="projectDescription"></p>
+
+    <hr class="divider" />
+
+    <p class="section-label">Screenshots</p>
+    <div class="photos-grid" id="photosGrid"></div>
+
+    <hr class="divider" />
+
+    <p class="section-label">Links</p>
+    <div class="project-links" id="projectLinks"></div>
+  </main>
+
+  <script>
+    /* ─────────────────────────────────────────────
+       Project data — to add a real screenshot:
+       Set photos: ['images/my-screenshot.png', ...]
+       and place the image file in a /images/ folder
+    ───────────────────────────────────────────── */
+    const PROJECTS = {
+      'library-management': {
+        title: 'Library Management System',
+        category: 'PHP MySQL',
+        gradient: 'linear-gradient(135deg, #f77062, #fe5196)',
+        emoji: '📚',
+        description: 'A web-based library management system that allows librarians to add, view, and manage books in a database. Features a librarian-themed UI with a form for adding new book records and a table for browsing all stored entries. Built with PHP and MySQL running on XAMPP.',
+        tags: ['PHP', 'MySQL', 'HTML', 'XAMPP'],
+        github: 'https://github.com/saadbinain/library-management',
+        demo: null,
+        photos: [
+          'Library management/Screenshot 2026-03-12 021112.png',
+          'Library management/Screenshot 2026-03-12 021132.png',
+          'Library management/Screenshot 2026-03-12 021150.png'
+        ]
+      },
+      'subject-management': {
+        title: 'Subject Management System',
+        category: 'PHP MySQL',
+        gradient: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+        emoji: '📋',
+        description: 'A subject management system that lets users add and view academic subjects. Supports GenEd/Major category filtering and enforces unique Subject Code validation across multiple PHP files for clean, modular handling.',
+        tags: ['PHP', 'MySQL', 'Filter', 'Validation'],
+        github: 'https://github.com/saadbinain/subject-management-system',
+        demo: null,
+        photos: [
+          'Subject management system/Screenshot 2026-03-12 024053.png'
+        ]
+      },
+      'equipment-rental': {
+        title: 'Equipment Rental Management',
+        category: 'PHP MySQL',
+        gradient: 'linear-gradient(135deg, #11998e, #38ef7d)',
+        emoji: '🔧',
+        description: 'A rental management system for a computer shop. Users can rent and return equipment, view and search rental transactions, and manage the full rental lifecycle. All data is stored in and queried from a MySQL database via PHP.',
+        tags: ['PHP', 'MySQL', 'Search', 'CRUD'],
+        github: 'https://github.com/saadbinain/equiprent',
+        demo: null,
+        photos: [
+          'equiprent/Screenshot 2026-03-12 050011.png',
+          'equiprent/Screenshot 2026-03-12 050038.png',
+          'equiprent/Screenshot 2026-03-12 050051.png'
+        ]
+      },
+      'django-task-manager': {
+        title: 'Django Task Management',
+        category: 'Django Python',
+        gradient: 'linear-gradient(135deg, #20bf55, #01baef)',
+        emoji: '✅',
+        description: 'A CRUD task management web app built with Django. Users can create tasks with a title, description, assigned personnel, and due date. The system automatically updates the task status based on the current date vs. the due date. Features a clean, minimal modal-based UI.',
+        tags: ['Django', 'MySQL', 'Python', 'Modal UI'],
+        github: 'https://github.com/saadbinain/task_manager/tree/main/midterm',
+        demo: null,
+        photos: []
+      },
+      'ecommerce': {
+        title: 'E-Commerce Website',
+        category: 'Django Python',
+        gradient: 'linear-gradient(135deg, #f7971e, #ffd200)',
+        emoji: '🛒',
+        description: 'A Django-powered e-commerce platform with product listings, a shopping cart, a checkout flow, and a payment section. Products and orders are managed through MySQL, providing a complete end-to-end online shopping experience.',
+        tags: ['Django', 'MySQL', 'Python', 'Cart'],
+        github: null,
+        demo: null,
+        photos: []
+      },
+      'breast-cancer': {
+        title: 'Breast Cancer Prediction',
+        category: 'Django Python',
+        gradient: 'linear-gradient(135deg, #f953c6, #b91d73)',
+        emoji: '🧬',
+        description: 'A machine learning web app that predicts breast cancer outcome based on medical inputs. A classification model trained on a Kaggle dataset is exported as a .pkl file and served through a Django web interface, allowing users to input diagnostic data and receive a real-time prediction.',
+        tags: ['Django', 'Machine Learning', 'Python', 'Kaggle'],
+        github: null,
+        demo: null,
+        photos: []
+      },
+      'yearbook-ui': {
+        title: 'New Blazer Yearbook Website UI',
+        category: 'Figma Design',
+        gradient: 'linear-gradient(135deg, #1a0a10, #440204)',
+        emoji: '📖',
+        description: "A Figma-designed yearbook website UI at 1994×1121 resolution. Uses a custom brand palette: #0C0910 (deep black), #440204 (dark red), #FFD0AA (warm peach), #F7F0DD (cream), and #FFFDF9 (off-white). Designed for an organization's digital yearbook platform.",
+        tags: ['Figma', 'UI Design', 'Yearbook'],
+        github: null,
+        demo: null,
+        photos: [
+          'New Blazer/Screenshot 2026-03-12 020812.png',
+          'New Blazer/Screenshot 2026-03-12 020838.png',
+          'New Blazer/Screenshot 2026-03-12 020849.png'
+        ]
+      },
+      'campus-safety': {
+        title: 'Campus Safety & Security System',
+        category: 'Figma Design',
+        gradient: 'linear-gradient(135deg, #c94b4b, #4b134f)',
+        emoji: '🛡️',
+        description: 'A system proposal and Figma design for managing campus incident reports, improving student safety, and tracking security-related events. Gives security personnel and campus administrators a streamlined interface for monitoring and responding to campus incidents.',
+        tags: ['Figma', 'System Proposal', 'Security', 'Incident Mgmt'],
+        github: null,
+        demo: null,
+        photos: [
+          'campus system/Screenshot 2026-03-12 020350.png',
+          'campus system/Screenshot 2026-03-12 020402.png',
+          'campus system/Screenshot 2026-03-12 020417.png'
+        ]
+      },
+      'bluesense': {
+        title: 'BlueSense Litmus Paper App',
+        category: 'App Concept',
+        gradient: 'linear-gradient(135deg, #2af598, #009efd)',
+        emoji: '🧪',
+        description: 'An app concept that uses color detection on litmus paper to determine whether a substance is acidic, neutral, or alkaline. The app captures an image of the litmus paper and analyzes the detected color to provide a pH classification — bridging chemistry education with mobile technology.',
+        tags: ['App Concept', 'Color Detection', 'Chemistry'],
+        github: 'https://github.com/saadbinain/litmus-papaer',
+        demo: null,
+        photos: [
+          'bluesense/Screenshot 2026-03-12 014653.png',
+          'bluesense/Screenshot 2026-03-12 014708.png',
+          'bluesense/Screenshot 2026-03-12 014723.png'
+        ]
+      },
+      'budget-manager': {
+        title: 'Budget Manager Web App',
+        category: 'App Concept',
+        gradient: 'linear-gradient(135deg, #f2994a, #f2c94c)',
+        emoji: '💰',
+        description: 'A budget management web app where users can set a budget for a defined duration, add and categorize expenses, and track remaining balance in real time. All financial data is stored persistently using SQLite. Built with Haskell (Scotty framework) on the backend and JavaScript on the frontend.',
+        tags: ['Haskell', 'Scotty', 'SQLite', 'JavaScript'],
+        github: 'https://github.com/saadbinain/Final-Budget-manager',
+        demo: null,
+        photos: [
+          'budget manager/Screenshot 2026-03-12 012307.png'
+        ]
+      },
+      'structura': {
+        title: 'Structura',
+        category: 'App Concept',
+        gradient: 'linear-gradient(135deg, #485563, #29323c)',
+        emoji: '🏗️',
+        description: 'A structured system designed to organize and manage information efficiently. Built to address a specific real-world planning need, Structura provides a clean architecture for structuring data, tasks, or content in a systematic and scalable way.',
+        tags: ['System Design', 'Architecture', 'Web App'],
+        github: null,
+        demo: null,
+        photos: [
+          'structura/Screenshot 2026-02-08 214243.png',
+          'structura/Screenshot 2026-02-13 113133.png',
+          'structura/Screenshot 2026-02-13 113218.png'
+        ]
+      },
+      'aznas': {
+        title: 'Aznas',
+        category: 'App Concept',
+        gradient: 'linear-gradient(135deg, #8e2de2, #4a00e0)',
+        emoji: '⚡',
+        description: 'A blog website built for a construction firm, featuring company news, project highlights, and service updates. Designed to give the firm a professional online presence where they can publish articles and showcase their construction work to clients and partners.',
+        tags: ['Web Application', 'Blog', 'Construction'],
+        github: null,
+        demo: null,
+        photos: [
+          'Aznas/Screenshot 2026-03-12 050937.png',
+          'Aznas/Screenshot 2026-03-12 050953.png',
+          'Aznas/Screenshot 2026-03-12 051008.png'
+        ]
+      }
+    };
+
+    // ── Render project from URL param ──────────────────────────────────────────
+    const params  = new URLSearchParams(window.location.search);
+    const id      = params.get('id');
+    const project = PROJECTS[id];
+
+    if (!project) {
+      document.getElementById('projectContent').innerHTML = `
+        <div class="not-found">
+          <h2>Project not found.</h2>
+          <a href="index.html" class="btn btn-primary">← Back to Portfolio</a>
+        </div>`;
+    } else {
+      document.title = `${project.title} | Sa'ad Bin Ain`;
+
+      // Hero
+      document.getElementById('projectHero').style.background = project.gradient;
+      document.getElementById('projectEmoji').textContent = project.emoji;
+
+      // Meta
+      document.getElementById('projectCategory').textContent = project.category;
+      document.getElementById('projectTitle').textContent = project.title;
+      document.getElementById('projectDescription').textContent = project.description;
+
+      // Tags
+      const tagsEl = document.getElementById('projectTags');
+      project.tags.forEach(tag => {
+        const span = document.createElement('span');
+        span.textContent = tag;
+        tagsEl.appendChild(span);
+      });
+
+      // Photos — shows real images if provided, otherwise placeholder slots
+      const photosGrid = document.getElementById('photosGrid');
+      const slotCount  = project.photos.length > 0 ? project.photos.length : 3;
+      for (let i = 0; i < slotCount; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'photo-slot';
+        if (project.photos[i]) {
+          const img = document.createElement('img');
+          img.src = project.photos[i];
+          img.alt = `${project.title} screenshot ${i + 1}`;
+          slot.appendChild(img);
+          slot.addEventListener('click', () => openLightbox(i));
+        } else {
+          slot.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Screenshot ${i + 1}</span>`;
+        }
+        photosGrid.appendChild(slot);
+      }
+
+      // Links
+      const linksEl = document.getElementById('projectLinks');
+
+      const githubBtn = document.createElement('a');
+      githubBtn.className = 'btn btn-primary' + (project.github ? '' : ' disabled');
+      githubBtn.href    = project.github || '#';
+      if (project.github) githubBtn.target = '_blank';
+      if (!project.github) {
+        githubBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          showUnderConstruction(project.title);
+        });
+      }
+      githubBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57
+          0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695
+          -.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99
+          .105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225
+          -.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405
+          c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225
+          0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3
+          0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        View on GitHub`;
+      linksEl.appendChild(githubBtn);
+
+      const demoBtn = document.createElement('a');
+      demoBtn.className = 'btn btn-outline' + (project.demo ? '' : ' disabled');
+      demoBtn.href    = project.demo || '#';
+      if (project.demo) demoBtn.target = '_blank';
+      demoBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
+        </svg>
+        Live Demo`;
+      linksEl.appendChild(demoBtn);
+    }
+
+    // ── Lightbox logic ────────────────────────────────────────────────────────
+    const lightboxImages = project ? project.photos.filter(Boolean) : [];
+    let lightboxIndex = 0;
+
+    function openLightbox(index) {
+      lightboxIndex = index;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    function updateLightbox() {
+      document.getElementById('lightbox-img').src = lightboxImages[lightboxIndex];
+      document.getElementById('lightbox-counter').textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+      document.getElementById('lightbox-prev').style.display = lightboxImages.length > 1 ? '' : 'none';
+      document.getElementById('lightbox-next').style.display = lightboxImages.length > 1 ? '' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('lightbox').addEventListener('click', function(e) {
+        if (e.target === this) closeLightbox();
+      });
+      document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-prev').addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+        updateLightbox();
+      });
+      document.getElementById('lightbox-next').addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+        updateLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        const lb = document.getElementById('lightbox');
+        if (!lb.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') { lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length; updateLightbox(); }
+        if (e.key === 'ArrowRight') { lightboxIndex = (lightboxIndex + 1) % lightboxImages.length; updateLightbox(); }
+      });
+    });
+
+    function showUnderConstruction(projectName) {
+      const toast = document.getElementById('under-construction-toast');
+      document.getElementById('under-construction-title').textContent = projectName;
+      toast.style.display = 'flex';
+      setTimeout(() => { toast.style.opacity = '1'; }, 10);
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => { toast.style.display = 'none'; }, 300);
+      }, 3500);
+    }
+  </script>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <button id="lightbox-close">&#10005;</button>
+    <button id="lightbox-prev">&#8249;</button>
+    <img id="lightbox-img" src="" alt="Screenshot" />
+    <button id="lightbox-next">&#8250;</button>
+    <div id="lightbox-counter"></div>
+  </div>
+
+  <!-- Under Construction Toast -->
+  <div id="under-construction-toast" style="display:none;position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#1e1e2e;border:1px solid #7c3aed;border-radius:12px;padding:16px 28px;color:#e0e0e0;font-family:'Inter',sans-serif;font-size:0.95rem;box-shadow:0 8px 32px rgba(124,58,237,0.3);z-index:9999;align-items:center;gap:12px;opacity:0;transition:opacity 0.3s ease;">
+    <span style="font-size:1.3rem;">&#128679;</span>
+    <div>
+      <strong id="under-construction-title" style="color:#a78bfa;"></strong>
+      <span> is currently under construction. Check back soon!</span>
+    </div>
+  </div>
+</body>
+</html>
